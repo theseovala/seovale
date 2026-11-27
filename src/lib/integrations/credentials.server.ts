@@ -15,17 +15,21 @@ export async function loadProviderCredentials(
 ): Promise<CredentialBag> {
   const group = credentialGroupOf(providerId);
   const bag: CredentialBag = {};
-  const { data, error } = await admin
-    .from("integration_provider_credentials")
-    .select("field_key,value_ciphertext")
-    .eq("workspace_id", workspaceId)
-    .eq("provider", group);
-  if (error) throw error;
-  for (const row of data ?? []) {
-    try {
-      bag[row.field_key] = await decryptValue(row.value_ciphertext);
-    } catch {
-      // A value that cannot be decrypted is treated as missing — never as valid.
+  const groups = [group, ...(providerId === "pagespeed" || providerId === "url_reputation" ? ["google_oauth"] : [])];
+  for (const credentialProvider of groups) {
+    const { data, error } = await admin
+      .from("integration_provider_credentials")
+      .select("field_key,value_ciphertext")
+      .eq("workspace_id", workspaceId)
+      .eq("provider", credentialProvider);
+    if (error) throw error;
+    for (const row of data ?? []) {
+      if (bag[row.field_key]) continue;
+      try {
+        bag[row.field_key] = await decryptValue(row.value_ciphertext);
+      } catch {
+        // A value that cannot be decrypted is treated as missing — never as valid.
+      }
     }
   }
   return bag;

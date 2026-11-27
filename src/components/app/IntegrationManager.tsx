@@ -24,6 +24,7 @@ import {
   integrationStatusLabel as statusLabel,
   integrationStatusTone as statusTone,
   integrationOutcomeLabel as outcomeLabel,
+  integrationOutcomeLabelFor,
   integrationOutcomeTone as outcomeTone,
 } from "@/lib/integrations/status";
 import { GoogleBusinessSetupGuide, GoogleMapsSetupGuide } from "@/components/app/GoogleSetupGuide";
@@ -413,7 +414,7 @@ export function IntegrationManager() {
                             className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${outcomeTone[item.outcomeCode] ?? "bg-neutral-soft text-muted-foreground"}`}
                             title={`Last recorded check returned ${item.outcomeCode}`}
                           >
-                            {outcomeLabel[item.outcomeCode] ?? item.outcomeCode}
+                            {integrationOutcomeLabelFor(definition.id, item.outcomeCode)}
                           </span>
                         )}
                         {!item?.configured && definition.requiredSecrets.length > 0 && (

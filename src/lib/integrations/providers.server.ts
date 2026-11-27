@@ -293,6 +293,8 @@ export function providerConfigured(providerId: string, creds: CredentialBag = {}
   if (oauth) return Boolean(envValue(oauth.clientIdEnv, creds) && envValue(oauth.clientSecretEnv, creds));
   const definition = integrationById(providerId);
   if (!definition || definition.requiredSecrets.length === 0) return false;
+  if (providerId === "pagespeed") return Boolean(envValue(["PAGESPEED_API_KEY", "GOOGLE_API_KEY"], creds));
+  if (providerId === "url_reputation") return Boolean(envValue(["SAFE_BROWSING_API_KEY", "GOOGLE_API_KEY"], creds));
   return definition.requiredSecrets.every((name) => Boolean(creds[name] ?? process.env[name]));
 }
 

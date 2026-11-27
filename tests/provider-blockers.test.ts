@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { googleFailureMessage, googleBlockerAction } from "../src/lib/integrations/provider-blockers";
+import { integrationOutcomeLabelFor } from "../src/lib/integrations/status";
+import { providerConfigured } from "../src/lib/integrations/providers.server";
 
 describe("provider blocker diagnostics", () => {
   test("preserves Google's exact disabled-service reason", () => {
@@ -15,5 +17,16 @@ describe("provider blocker diagnostics", () => {
   });
   test("does not invent an exact blocker from a generic 403", () => {
     expect(googleBlockerAction("pagespeed", "HTTP 403")).toContain("does not establish which setting is wrong");
+  });
+  test("labels Google API restrictions as setup blocks, not provider approvals", () => {
+    expect(integrationOutcomeLabelFor("pagespeed", "APPROVAL_REQUIRED")).toBe("Google API setup blocked");
+    expect(integrationOutcomeLabelFor("url_reputation", "APPROVAL_REQUIRED")).toBe("Google API setup blocked");
+    expect(integrationOutcomeLabelFor("indeed", "APPROVAL_REQUIRED")).toBe("Requires provider approval");
+  });
+  test("recognizes the shared Google key for PageSpeed and Safe Browsing configuration", () => {
+    expect(providerConfigured("pagespeed", { GOOGLE_API_KEY: "test-key" })).toBe(true);
+    expect(providerConfigured("pagespeed", { PAGESPEED_API_KEY: "test-key" })).toBe(true);
+    expect(providerConfigured("url_reputation", { GOOGLE_API_KEY: "test-key" })).toBe(true);
+    expect(providerConfigured("url_reputation", { SAFE_BROWSING_API_KEY: "test-key" })).toBe(true);
   });
 });

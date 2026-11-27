@@ -33,6 +33,13 @@ export const integrationOutcomeLabel: Record<string, string> = {
   UNAVAILABLE: "Unavailable",
 };
 
+export function integrationOutcomeLabelFor(providerId: string, outcomeCode: string) {
+  if ((providerId === "pagespeed" || providerId === "url_reputation") && outcomeCode === "APPROVAL_REQUIRED") {
+    return "Google API setup blocked";
+  }
+  return integrationOutcomeLabel[outcomeCode] ?? outcomeCode;
+}
+
 export const integrationOutcomeTone: Record<string, string> = {
   CONNECTED: "bg-positive-soft text-positive",
   NOT_CONFIGURED: "bg-neutral-soft text-muted-foreground",
